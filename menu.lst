@@ -1,0 +1,4 @@
+default=0
+timeout=2
+title os
+kernel /boot/kernel.elf
