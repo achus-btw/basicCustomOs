@@ -1,5 +1,4 @@
 #pragma once
-void outb(unsigned short port, unsigned char data);
 char *fb = (char *)0x000B8000;
 
 /* Basic Colors */
@@ -31,6 +30,16 @@ void fb_write_cell(unsigned int i, char c, unsigned char fg, unsigned char bg) {
   fb[i * 2] = c;
   fb[i * 2 + 1] = ((fg & 0x0F) << 4) | (bg & 0x0F);
 }
+void fb_write(unsigned int pos, char *string) {
+  unsigned short i = 0;
+  unsigned short p = 2 * pos;
+  while (*(string + i) != '\0') {
+    fb_write_cell(p + i, *(string + i), COLOR_BLACK, COLOR_WHITE);
+    i += 1;
+  }
+}
+unsigned char inb(unsigned short port);
+void outb(unsigned short port, unsigned char data);
 void fb_move_cursor(unsigned short pos) {
   outb(FB_COMMAND_PORT, FB_HIGH_BYTE_COMMAND);
   outb(FB_DATA_PORT, ((pos >> 8) & 0x00FF));
