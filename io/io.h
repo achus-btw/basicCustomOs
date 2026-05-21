@@ -30,53 +30,6 @@ char *fb = (char *)0x000B8000;
 #define FB_HIGH_BYTE_COMMAND 14
 #define FB_LOW_BYTE_COMMAND 15
 
-typedef struct Node {
-  char *data;
-  struct Node *next;
-} Node;
-
-Node *create(int val) {
-  Node *n = malloc(sizeof(Node));
-  n->data = val;
-  n->next = NULL;
-  return n;
-}
-
-// add to front
-void push(Node **head, int val) {
-  Node *n = create(val);
-  n->next = *head;
-  *head = n;
-}
-
-// add to back
-void append(Node **head, char *val) {
-  Node *n = create(val);
-  if (!*head) {
-    *head = n;
-    return;
-  }
-  Node *cur = *head;
-  while (cur->next)
-    cur = cur->next;
-  cur->next = n;
-}
-
-void delete (Node **head, char *val) {
-  Node *cur = *head, *prev = NULL;
-  while (cur && cur->data != val) {
-    prev = cur;
-    cur = cur->next;
-  }
-  if (!cur)
-    return; // not found
-  if (prev)
-    prev->next = cur->next;
-  else
-    *head = cur->next;
-  free(cur);
-}
-
 unsigned char inb(unsigned short port);
 void outb(unsigned short port, unsigned char data);
 
