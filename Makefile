@@ -26,7 +26,8 @@ run: os.iso
 		-cdrom os.iso \
 		-m 512M \
 		-boot d \
-		-serial stdio
+		-serial stdio \
+		-enable-kvm
 %.o: %.c
 	$(CC) $(CFLAGS) $< -o $@
 %.o: %.s
@@ -34,4 +35,4 @@ run: os.iso
 %.o: %.h
 	$(CC) $(CFLAGS) $< -o $@
 clean:
-	rm -rf *.o kernel.elf os.iso
+	rm -rf *.o kernel.elf os.iso@
