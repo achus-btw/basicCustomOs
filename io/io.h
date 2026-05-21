@@ -1,6 +1,14 @@
 #pragma once
 char *fb = (char *)0x000B8000;
+#include "buffer.h"
+StringQueue textBuffer;
+short textBufferReady = 0;
 
+void kmemset(void *ptr, char val, unsigned int len) {
+  char *p = (char *)ptr;
+  for (unsigned int i = 0; i < len; i++)
+    p[i] = val;
+}
 /* Basic Colors */
 #define COLOR_BLACK 0
 #define COLOR_BLUE 1
@@ -55,18 +63,41 @@ void fb_write_cell(unsigned int i, char c, unsigned char fg, unsigned char bg) {
   fb[i * 2 + 1] = ((bg & 0x0F) << 4) | (fg & 0x0F);
 }
 
-void fb_write_string(char *string) {
+// primitive and does not support scrolling
+void fb_write_string(const char *string) {
   unsigned short i = 0;
   unsigned short pos = fb_get_cursor_pos();
-  while (*(string + i) != '\0') {
-    if (*(string + i) == '\n') {
-      pos += FB_WIDTH - (pos % FB_WIDTH);
-      i += 1;
-      continue;
-    }
+  while (*(string + i) != '\0' && i < 80) {
     fb_write_cell(pos, *(string + i), COLOR_WHITE, COLOR_BLACK);
     pos += 1;
     i += 1;
+    if (pos > FB_WIDTH * FB_HEIGHT) {
+      pos = 0;
+    }
   }
   fb_move_cursor(pos);
+}
+void fb_write_line(const char *string, int line) {
+  int i = 0;
+  while (*(string + 1) != '\0') {
+    fb_write_cell(line * FB_WIDTH + i, *(string + 1), COLOR_WHITE, COLOR_BLACK);
+    i++;
+  }
+}
+
+// ############################
+// ###safe printing utils######
+// ############################
+
+void renderTextBufferOutput(void) {
+  for (int i = 0; i < textBuffer.size; i++) {
+    const char *text = get_at(&textBuffer, i);
+    fb_write_string(text);
+  }
+}
+
+void clearTextBuffer(void) {}
+void write(char *string) {
+  init_queue(&textBuffer);
+  renderTextBufferOutput();
 }
