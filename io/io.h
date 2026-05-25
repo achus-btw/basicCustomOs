@@ -1,8 +1,9 @@
 #pragma once
 char *fb = (char *)0x000B8000;
+#include "../helpers/mathUtils.h"
 #include "buffer.h"
 StringQueue textBuffer;
-short textBufferReady = 0;
+char textBufferReady = 0;
 
 void kmemset(void *ptr, char val, unsigned int len) {
   char *p = (char *)ptr;
@@ -79,10 +80,25 @@ void fb_write_string(const char *string) {
 }
 void fb_write_line(const char *string, int line) {
   int i = 0;
-  while (*(string + 1) != '\0') {
-    fb_write_cell(line * FB_WIDTH + i, *(string + 1), COLOR_WHITE, COLOR_BLACK);
+  unsigned int cursorPos = 0;
+  char currentChar;
+  char lineEnd = 0; // flag for end of line
+  while (i < 80) {
+
+    if (lineEnd == 1) {
+      fb_write_cell(line * FB_WIDTH + i, ' ', COLOR_WHITE, COLOR_BLACK);
+      i++;
+      continue;
+    }
+    cursorPos = line * FB_WIDTH + i;
+    currentChar = *(string + i);
+    if (currentChar == '\0') {
+      lineEnd = 1;
+    }
+    fb_write_cell(cursorPos, currentChar, COLOR_WHITE, COLOR_BLACK);
     i++;
   }
+  fb_move_cursor(cursorPos);
 }
 
 // ############################
@@ -90,14 +106,48 @@ void fb_write_line(const char *string, int line) {
 // ############################
 
 void renderTextBufferOutput(void) {
-  for (int i = 0; i < textBuffer.size; i++) {
+  int n = 0;
+  for (int i = math_max(0, textBuffer.size - FB_HEIGHT); i < textBuffer.size;
+       i++) {
     const char *text = get_at(&textBuffer, i);
-    fb_write_string(text);
+    fb_write_line(text, n);
+    n++;
   }
 }
 
-void clearTextBuffer(void) {}
+void clearTextBuffer(void) { clear_queue(&textBuffer); }
 void write(char *string) {
-  init_queue(&textBuffer);
+  //"no null_case" limit to stop infinite loops
+  char *currentLineBuffer = last(&textBuffer);
+  if (!textBufferReady) {
+    init_queue(&textBuffer);
+    textBufferReady = 1;
+  }
+
+  // finding cursor position in the current line
+  int idx = 0;
+  while (currentLineBuffer != NULL && currentLineBuffer[idx] != '\0') {
+    idx++;
+  }
+  int stringIdx = 0;
+  while (string[stringIdx] != '\0') {
+    if (string[stringIdx] == '\n' || idx == 80) {
+      currentLineBuffer[idx] = '\0';
+      currentLineBuffer = enqueue(&textBuffer);
+      idx = 0;
+      stringIdx++;
+      continue;
+    }
+    currentLineBuffer[idx] = string[stringIdx];
+    idx++;
+    stringIdx++;
+  }
+
+  // and just to be safe
+  if (idx < STR_LEN) {
+    currentLineBuffer[idx] = '\0';
+  } else {
+    currentLineBuffer[STR_LEN - 1] = '\0';
+  }
   renderTextBufferOutput();
 }

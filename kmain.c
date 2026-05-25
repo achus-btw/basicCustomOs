@@ -14,9 +14,15 @@ void kmain(void) {
   }
   m[201] = '\n';
   m[301] = '\n';
-  // m[25 * 80 - 2] = '\0';//problematic line
+  m[501] = '\n';
+  m[701] = '\n';
+  m[801] = '\n';
+  m[25 * 80 - 3] = '!'; // problematic line
   m[25 * 80 - 1] = '\0';
   write(m);
+  for (int i = 0; i < 10; i++) {
 
-  serial_write_string(SERIAL_COM1_BASE, "hallo everynyan");
+    write(" testPhrase");
+    serial_write_string(SERIAL_COM1_BASE, "hallo everynyan");
+  }
 }

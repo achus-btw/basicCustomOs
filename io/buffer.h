@@ -31,25 +31,38 @@ int is_full(const StringQueue *q) {
 
 /* 4. Core Queue Operations */
 
-int enqueue(StringQueue *q, const char *src) {
+// int enqueue(StringQueue *q, const char *src) {
+//   if (is_full(q)) {
+//     q->front = (q->front + 1) % QUEUE_MAX_SIZE;
+//     q->size--;
+//   }
+//
+//   q->rear = (q->rear + 1) % QUEUE_MAX_SIZE;
+//
+//   int i = 0;
+//   while (i < (STR_LEN - 1) && src[i] != '\0') {
+//     q->data[q->rear][i] = src[i];
+//     i++;
+//   }
+//   q->data[q->rear][i] = '\0';
+//
+//   q->size++;
+//   return 0;
+// }
+
+char *enqueue(StringQueue *q) {
   if (is_full(q)) {
     q->front = (q->front + 1) % QUEUE_MAX_SIZE;
     q->size--;
   }
 
   q->rear = (q->rear + 1) % QUEUE_MAX_SIZE;
-
-  int i = 0;
-  while (i < (STR_LEN - 1) && src[i] != '\0') {
-    q->data[q->rear][i] = src[i];
-    i++;
-  }
-  q->data[q->rear][i] = '\0';
-
   q->size++;
-  return 0;
-}
 
+  q->data[q->rear][0] = '\0';
+
+  return q->data[q->rear];
+}
 int dequeue(StringQueue *q, char *out_str) {
   if (is_empty(q)) {
     return -1;
@@ -76,7 +89,12 @@ const char *peek(const StringQueue *q) {
   }
   return q->data[q->front];
 }
-
+char *last(StringQueue *q) {
+  if (is_empty(q)) {
+    return NULL;
+  }
+  return q->data[q->rear];
+}
 const char *get_at(const StringQueue *q, int index) {
   if (is_empty(q) || index < 0 || index >= q->size) {
     return NULL;

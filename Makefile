@@ -20,7 +20,7 @@ os.iso: kernel.elf
 		-quiet \
 		-boot-info-table \
 		-o os.iso \
-		iso
+		iso && echo "run make fix to fix kvm issues"
 run: os.iso
 	@qemu-system-x86_64 \
 		-cdrom os.iso \
@@ -36,3 +36,5 @@ run: os.iso
 	$(CC) $(CFLAGS) $< -o $@
 clean:
 	rm -rf *.o kernel.elf os.iso@
+fix:
+	sudo modprobe kvm_amd
